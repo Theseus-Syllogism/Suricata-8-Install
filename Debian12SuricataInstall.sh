@@ -107,15 +107,22 @@ sed -i '/^nfq:/,/^[^ ]/d' "$SURICATA_YAML" || true
 cat <<EOF >> "$SURICATA_YAML"
 nfq:
   - interface: $INTERFACE
+    mode: accept
     queue: 0
+    verdict: accept
     fail-open: yes
-    batchcount: 20
-    copy-mode: packet
+    batchcount: 50
+    copy-mode: ips
+    copy-iface: $INTERFACE
     copy-range: 0
     bypass: no
+    max-size: 40000
+    qtimeout: 150
+    mpm-algo: hs
     buffer-size: 65535
-    threads: auto
+    threads: 4
     accept-mark: 1
+
 EOF
 fi
         echo -e "${GREEN}Suricata configured for IPS mode (NFQUEUE settings applied). iptables rules deferred until after Suricata setup.${NC}"
